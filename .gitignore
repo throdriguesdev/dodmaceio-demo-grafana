@@ -1,0 +1,30 @@
+# Docker volumes and data
+*.log
+*.pid
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Grafana data (persisted in volumes)
+grafana/data/
+
+# Prometheus data (persisted in volumes)
+prometheus/data/

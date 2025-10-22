@@ -1,0 +1,214 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "title": "Cloud Cost Overview",
+      "url": "/d/finops-cloud-costs"
+    },
+    {
+      "title": "Resource Utilization",
+      "url": "/d/finops-rightsizing"
+    },
+    {
+      "title": "Idle Resources",
+      "url": "/d/finops-idle-resources"
+    },
+    {
+      "title": "Unit Economics",
+      "url": "/d/finops-unit-economics"
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}, {"color": "red", "value": 10000}]
+          },
+          "unit": "currencyUSD"
+        }
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "reduceOptions": {"values": false, "calcs": ["lastNotNull"]},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "expr": "sum(cloud_cost_monthly_usd)",
+        "refId": "A"
+      }],
+      "title": "Total Monthly Cost",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 5}, {"color": "red", "value": 10}]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0},
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "reduceOptions": {"values": false, "calcs": ["lastNotNull"]},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "expr": "count((avg(rate(container_cpu_usage_seconds_total{container!=\"\"}[5m])) by (namespace, pod, container) / sum(kube_pod_container_resource_requests{resource=\"cpu\", unit=\"core\"}) by (namespace, pod, container)) * 100 < 20)",
+        "refId": "A"
+      }],
+      "title": "Over-Provisioned Pods",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 3}, {"color": "red", "value": 5}]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0},
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "reduceOptions": {"values": false, "calcs": ["lastNotNull"]},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "expr": "count(avg_over_time(rate(container_cpu_usage_seconds_total{container!=\"\"}[5m])[24h:1h]) < 0.05)",
+        "refId": "A"
+      }],
+      "title": "Idle Pods (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0},
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "reduceOptions": {"values": false, "calcs": ["lastNotNull"]},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "expr": "count(sum(rate(http_requests_total{status=\"200\"}[5m])) by (service_name))",
+        "refId": "A"
+      }],
+      "title": "Active Services",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "hideFrom": {"tooltip": false, "viz": false, "legend": false}
+          },
+          "unit": "currencyUSD"
+        }
+      },
+      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 6},
+      "id": 5,
+      "options": {
+        "displayLabels": ["percent"],
+        "legend": {"displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"]},
+        "pieType": "pie",
+        "reduceOptions": {"values": false, "calcs": ["lastNotNull"]}
+      },
+      "targets": [{
+        "expr": "sum(cloud_cost_monthly_usd) by (environment)",
+        "legendFormat": "{{environment}}",
+        "refId": "A"
+      }],
+      "title": "Cost by Environment",
+      "type": "piechart"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "hideFrom": {"tooltip": false, "viz": false, "legend": false}
+          },
+          "unit": "currencyUSD"
+        }
+      },
+      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 6},
+      "id": 6,
+      "options": {
+        "displayLabels": ["percent"],
+        "legend": {"displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"]},
+        "pieType": "donut",
+        "reduceOptions": {"values": false, "calcs": ["lastNotNull"]}
+      },
+      "targets": [{
+        "expr": "sum(cloud_cost_monthly_usd) by (cloud_service)",
+        "legendFormat": "{{cloud_service}}",
+        "refId": "A"
+      }],
+      "title": "Cost by Cloud Service",
+      "type": "piechart"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["finops", "overview"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "FinOps: Executive Overview",
+  "uid": "finops-overview",
+  "version": 0
+}
