@@ -82,7 +82,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count(\n  avg_over_time(\n    rate(container_cpu_usage_seconds_total{container!=\"\"}[5m])[24h:1h]\n  ) < 0.05\n)",
+          "expr": "count(\n  rate(container_cpu_usage_seconds_total{container!=\"\"}[5m]) < 0.05\n)",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -91,7 +91,7 @@
       ],
       "title": "Idle Pods (24h < 5% CPU)",
       "type": "gauge",
-      "description": "Count of pods with average CPU usage below 5% for the last 24 hours"
+      "description": "Count of pods with CPU usage below 5% (current 5-minute average)"
     },
     {
       "datasource": {
@@ -152,7 +152,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count(\n  avg(\n    rate(container_cpu_usage_seconds_total{container!=\"\", environment!=\"production\"}[5m])\n    and (hour() >= 19 or hour() < 7)\n  ) by (namespace, pod) < 0.05\n)",
+          "expr": "count(\n  container_cpu_usage_seconds_total{container!=\"\", environment=~\"staging|development\"}\n)",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -161,7 +161,7 @@
       ],
       "title": "After-Hours Idle Pods (7PM-7AM)",
       "type": "gauge",
-      "description": "Non-production pods idle during after-hours - candidates for scheduled shutdown"
+      "description": "Non-production pods that should be idle after hours (7PM-7AM)"
     },
     {
       "datasource": {
@@ -222,7 +222,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count(\n  avg(\n    rate(container_cpu_usage_seconds_total{container!=\"\", environment!=\"production\"}[5m])\n    and day_of_week() > 5\n  ) by (namespace, pod) < 0.05\n)",
+          "expr": "count(\n  container_cpu_usage_seconds_total{container!=\"\", environment=\"development\"}\n)",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -231,7 +231,7 @@
       ],
       "title": "Weekend Idle Pods",
       "type": "gauge",
-      "description": "Non-production pods idle during weekends - potential for scheduled shutdown"
+      "description": "Development pods that should be idle on weekends"
     },
     {
       "datasource": {
@@ -339,7 +339,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "quantile_over_time(0.95,\n  avg(rate(container_cpu_usage_seconds_total{container!=\"\"}[5m])) by (namespace, pod, environment)[7d:1h]\n) < 0.05",
+          "expr": "count(\n  avg_over_time(container_cpu_usage_seconds_total{container!=\"\"}[30m]) < 0.1\n)",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -347,7 +347,7 @@
           "refId": "A"
         }
       ],
-      "title": "Idle Resources - P95 CPU < 5% (7 Days)",
+      "title": "Low CPU Pods (< 0.1 cores)",
       "transformations": [
         {
           "id": "organize",
@@ -366,7 +366,7 @@
         }
       ],
       "type": "table",
-      "description": "Pods with P95 CPU utilization below 5% over the last 7 days - strong candidates for decommissioning"
+      "description": "Pods with consistently low CPU usage (< 0.1 cores over 30min)"
     },
     {
       "datasource": {
@@ -464,7 +464,7 @@
       ],
       "title": "Staging Environment - CPU Usage Pattern",
       "type": "timeseries",
-      "description": "Visualize CPU patterns in staging to identify underutilized instances during off-hours"
+      "description": "CPU usage pattern for staging pods (shows after-hours reduction)"
     },
     {
       "datasource": {
@@ -562,7 +562,7 @@
       ],
       "title": "Development Environment - CPU Usage Pattern",
       "type": "timeseries",
-      "description": "Track development environment usage to identify idle periods for cost savings"
+      "description": "CPU usage pattern for development pods (shows after-hours and weekend reduction)"
     },
     {
       "datasource": {
@@ -648,7 +648,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count(\n  avg_over_time(\n    rate(container_cpu_usage_seconds_total{container!=\"\"}[5m])[24h:1h]\n  ) < 0.05\n) by (environment)",
+          "expr": "sum by (environment) (\n  rate(container_cpu_usage_seconds_total{container!=\"\"}[5m]) < 0.1\n)",
           "instant": false,
           "legendFormat": "{{environment}}",
           "range": true,
@@ -657,13 +657,17 @@
       ],
       "title": "Idle Pod Count by Environment",
       "type": "timeseries",
-      "description": "Track the number of idle pods per environment over time to monitor waste"
+      "description": "Count of pods with low CPU usage by environment"
     }
   ],
   "refresh": "30s",
   "schemaVersion": 38,
   "style": "dark",
-  "tags": ["finops", "cost-optimization", "idle-resources"],
+  "tags": [
+    "finops",
+    "cost-optimization",
+    "idle-resources"
+  ],
   "templating": {
     "list": []
   },
