@@ -48,18 +48,6 @@ services:
       - prometheus
     restart: unless-stopped
 
-  # Optional: Loki for logs (if you want to extend the demo)
-  # loki:
-  #   image: grafana/loki:latest
-  #   ports:
-  #     - "3100:3100"
-  #   volumes:
-  #     - ./loki/loki-config.yml:/etc/loki/local-config.yaml
-  #     - loki-data:/loki
-  #   networks:
-  #     - finops-demo
-  #   restart: unless-stopped
-
 networks:
   finops-demo:
     driver: bridge
